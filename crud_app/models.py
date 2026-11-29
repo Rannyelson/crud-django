@@ -21,7 +21,7 @@ class Product(models.Model):
     image = models.ImageField(upload_to='products/', verbose_name='Imagem')
     category = models.ForeignKey(
         Category,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='products',
         verbose_name='Categoria',
     )
@@ -68,7 +68,7 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Produto')
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, verbose_name='Produto')
     qty = models.IntegerField(verbose_name='Quantidade')
     price = models.IntegerField(verbose_name='Preço unitário')
 

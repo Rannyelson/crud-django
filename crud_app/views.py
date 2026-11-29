@@ -2,7 +2,8 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
+from django.db import transaction
+from django.db.models import Count, ProtectedError, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -62,8 +63,11 @@ def delete(request):
     if request.method == 'POST':
         product = get_object_or_404(Product, pk=request.POST.get('product_id'))
         name = product.name
-        product.delete()
-        messages.success(request, f'Produto "{name}" excluído com sucesso.')
+        try:
+            product.delete()
+            messages.success(request, f'Produto "{name}" excluído com sucesso.')
+        except ProtectedError:
+            messages.error(request, f'"{name}" já foi vendido e não pode ser excluído.')
         return redirect('delete')
 
     return render(request, 'delete.html', {'products': Product.objects.all()})
@@ -106,8 +110,11 @@ def category_delete(request, pk):
     category = get_object_or_404(Category, pk=pk)
     if request.method == 'POST':
         name = category.name
-        category.delete()
-        messages.success(request, f'Categoria "{name}" excluída com sucesso.')
+        try:
+            category.delete()
+            messages.success(request, f'Categoria "{name}" excluída com sucesso.')
+        except ProtectedError:
+            messages.error(request, f'"{name}" possui produtos; exclua-os ou mude a categoria antes.')
         return redirect('categories')
     return redirect('categories')
 
@@ -162,20 +169,21 @@ def checkout(request):
             return redirect('cart')
         form = CheckoutForm(request.POST)
         if form.is_valid():
-            order = Order.objects.create(
-                user=request.user,
-                name=form.cleaned_data['name'],
-                address=form.cleaned_data['address'],
-                payment=form.cleaned_data['payment'],
-                total=total,
-            )
-            for item in items:
-                OrderItem.objects.create(
-                    order=order,
-                    product=item['product'],
-                    qty=item['qty'],
-                    price=item['product'].price,
+            with transaction.atomic():
+                order = Order.objects.create(
+                    user=request.user,
+                    name=form.cleaned_data['name'],
+                    address=form.cleaned_data['address'],
+                    payment=form.cleaned_data['payment'],
+                    total=total,
                 )
+                for item in items:
+                    OrderItem.objects.create(
+                        order=order,
+                        product=item['product'],
+                        qty=item['qty'],
+                        price=item['product'].price,
+                    )
             request.session['cart'] = {}
             messages.success(request, 'Compra finalizada com sucesso (demonstração).')
             return render(
