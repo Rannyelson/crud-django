@@ -1,17 +1,25 @@
 from django import forms
 from .models import Category, Product
 
-class CategoryForm(forms.ModelForm):
+
+class BootstrapMixin:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            is_select = isinstance(field.widget, forms.Select)
+            field.widget.attrs['class'] = 'form-select' if is_select else 'form-control'
+
+class CategoryForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Category
         fields = ['name']
 
-class ProductForm(forms.ModelForm):
+class ProductForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Product
         fields = '__all__'
 
-class CheckoutForm(forms.Form):
+class CheckoutForm(BootstrapMixin, forms.Form):
     name = forms.CharField(max_length=100, label='Nome completo')
     address = forms.CharField(
         max_length=200,

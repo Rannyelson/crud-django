@@ -1,10 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import RegisterForm
+from .forms import LoginForm, RegisterForm
 
 
 def registrar(request):
@@ -25,7 +24,7 @@ def registrar(request):
 def acessar(request):
     next_url = request.POST.get('next') or request.GET.get('next', '')
     if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)
+        form = LoginForm(request, data=request.POST)
         if form.is_valid():
             user = authenticate(
                 request,
@@ -38,7 +37,7 @@ def acessar(request):
                 return redirect(next_url)
             return redirect('dashboard' if user.is_admin else 'home')
     else:
-        form = AuthenticationForm()
+        form = LoginForm()
     return render(request, 'login.html', {'form': form, 'next': next_url})
 
 

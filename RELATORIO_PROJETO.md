@@ -30,7 +30,6 @@ O MTV é semelhante ao MVC. No Django, a View exerce boa parte do papel de contr
 | SQLite | Banco de dados local padrão |
 | PostgreSQL | Banco opcional para produção por meio de `DATABASE_URL` |
 | HTML e Bootstrap 5 | Estrutura e aparência das páginas |
-| Django Crispy Forms | Renderização do formulário com Bootstrap |
 | Pillow | Validação e processamento de imagens |
 | WhiteNoise | Entrega de arquivos estáticos em produção |
 | Gunicorn | Servidor WSGI para implantação em Linux |

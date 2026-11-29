@@ -365,6 +365,12 @@ class AuthTests(TestCase):
 
         self.assertRedirects(response, reverse('home'))
 
+    def test_form_renders_bootstrap_fields_with_labels(self):
+        response = self.client.get(reverse('login'))
+
+        self.assertContains(response, 'class="form-control"', count=2)
+        self.assertContains(response, 'for="id_username"')
+
     def test_login_wrong_password_shows_error(self):
         response = self.client.post(
             reverse('login'), {'username': 'cliente', 'password': 'errada'}
