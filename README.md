@@ -7,7 +7,7 @@ Aplicação web acadêmica para gerenciamento de produtos, desenvolvida com Pyth
 - atualização de informações;
 - exclusão com confirmação.
 
-Cada produto possui nome, preço, descrição, imagem e categoria. As categorias são cadastradas em um modelo próprio e relacionadas aos produtos por meio de uma chave estrangeira (ForeignKey). A interface utiliza Bootstrap 5, Django Crispy Forms e cards responsivos, com mensagens de feedback após cada operação.
+Cada produto possui nome, preço, descrição, imagem e categoria. As categorias são cadastradas em um modelo próprio e relacionadas aos produtos por meio de uma chave estrangeira (ForeignKey). A interface utiliza Bootstrap 5 e cards responsivos, com mensagens de feedback após cada operação.
 
 ## Tecnologias
 
@@ -15,7 +15,7 @@ Cada produto possui nome, preço, descrição, imagem e categoria. As categorias
 - Django 5.0.6;
 - SQLite para desenvolvimento local;
 - PostgreSQL opcional por meio de `DATABASE_URL`;
-- Bootstrap 5 e Crispy Forms;
+- Bootstrap 5;
 - Pillow para imagens;
 - WhiteNoise e Gunicorn para implantação.
 

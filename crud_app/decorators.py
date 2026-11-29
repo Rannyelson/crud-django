@@ -1,18 +1,14 @@
 from functools import wraps
-from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
-from django.urls import reverse
 
 
 def admin_required(view_func):
+    @login_required
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return redirect(
-                f"{reverse('login')}?{urlencode({'next': request.path})}"
-            )
         if not request.user.is_admin:
             messages.error(request, 'Acesso negado: área restrita ao administrador.')
             return redirect('home')
