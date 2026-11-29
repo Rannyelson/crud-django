@@ -88,6 +88,7 @@ class ProductCrudTests(MediaTestCase):
         self.assertFalse(Product.objects.filter(name='Produto Invalido').exists())
 
     def test_create_page_shows_category_hint_when_none(self):
+        Product.objects.all().delete()
         Category.objects.all().delete()
 
         response = self.client.get(reverse('create'))
@@ -198,7 +199,7 @@ class CategoryCrudTests(MediaTestCase):
         category.refresh_from_db()
         self.assertEqual(category.name, 'Escritório')
 
-    def test_delete_category_cascades_products(self):
+    def test_delete_category_with_products_is_blocked(self):
         category = Category.objects.create(name='Papelaria')
         Product.objects.create(
             name='Caderno',
@@ -213,8 +214,8 @@ class CategoryCrudTests(MediaTestCase):
         )
 
         self.assertRedirects(response, reverse('categories'))
-        self.assertFalse(Category.objects.filter(pk=category.pk).exists())
-        self.assertFalse(Product.objects.filter(category=category).exists())
+        self.assertTrue(Category.objects.filter(pk=category.pk).exists())
+        self.assertTrue(Product.objects.filter(category=category).exists())
 
     def test_delete_nonexistent_category_returns_404(self):
         response = self.client.post(
